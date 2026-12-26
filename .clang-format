@@ -1,0 +1,31 @@
+# AppleUIKit's C++ format, except that a branch always has its own line. clang-format 22.
+BasedOnStyle: LLVM
+Standard: Latest
+LineEnding: LF
+InsertNewlineAtEOF: true
+
+ColumnLimit: 120
+IndentWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+IndentCaseLabels: false
+NamespaceIndentation: None
+
+AlignAfterOpenBracket: false
+PenaltyBreakBeforeFirstCallParameter: 100
+
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: All
+AllowShortLambdasOnASingleLine: All
+AllowShortCaseLabelsOnASingleLine: true
+LambdaBodyIndentation: Signature
+
+BreakTemplateDeclarations: Leave
+PointerAlignment: Left
+PackConstructorInitializers: NextLine
+
+SortIncludes:
+  Enabled: true
+IncludeBlocks: Preserve
+AlignEscapedNewlines: Left
+ReflowComments: Never
