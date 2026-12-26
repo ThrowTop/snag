@@ -39,11 +39,8 @@ or a line on it; of boxes inside each other the smallest is held.
 ## Small and fast
 
 <div align="center">
-<img src="assets/numbers.svg" width="760" alt="Memory while waiting: 0 MB when HyprWin starts snag, 1.6 MB in the tray, ShareX 151 MB. Opening: 21 to 25 ms. The whole program is 820 KB.">
+<img src="assets/numbers.svg" width="760" alt="Memory while waiting: 0 MB when HyprWin starts snag, 1.6 MB in the tray, ShareX 151 MB. It launches in about 20 ms. The whole program is 820 KB.">
 </div>
-
-<sub>Ryzen 7 7800X3D, Windows 11. Memory is private memory, both in the tray with no window open: snag 0.1.0, and ShareX 22.2 with fresh settings.
-Opening is the median of 30 starts on one 1920x1080 monitor.</sub>
 
 ## With HyprWin: nothing runs until you need it
 
