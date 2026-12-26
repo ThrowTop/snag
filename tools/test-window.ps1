@@ -132,7 +132,7 @@ try {
     foreach ($i in 1..10) { [System.Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 20 }
 
     # Zoom. A click goes to draw mode and starts in the middle, wherever the message says.
-    Start-Snag @()
+    Start-Snag 'zoom'
     Send $Down 1 (Get-Position 5 5)
     foreach ($x in 0, 50, 100, 150, 200) { Send $Move 1 (Get-Position ($middleX + $x) $middleY) }
     Send $Up
@@ -144,15 +144,15 @@ try {
     # A tool from its key and one from the toolbar: the arrow, left of the middle.
     Send $Key 0x33
     Send-Drag 500 300 700 400
-    Send $Down 1 (Get-Position ($middleX - 35) 36); Send $Up 0 (Get-Position ($middleX - 35) 36)
+    Send $Down 1 (Get-Position ($middleX - 58) 36); Send $Up 0 (Get-Position ($middleX - 58) 36)
     Send-Drag 500 700 700 700
     $picture = Get-Picture 'zoom-tools'
     Assert-Color $picture 600 300 'ff0000' 'The rectangle is missing'
     Assert-Color $picture 550 700 'ff0000' 'The arrow is missing'
     Assert-Color $picture 685 704 'ff0000' 'The arrow has no head'
     # The colours: another hue for the arrow just placed, then black over a part of it.
-    Send $Key 0x37
-    $bar = 14 + 48 + 10 + 14 + 160 + 10 + 11; $popover = $middleX + 119
+    Send $Key 0x38
+    $bar = 14 + 48 + 10 + 14 + 160 + 10 + 11; $popover = $middleX + 142
     Send-Drag ($popover - 50) $bar ($popover - 115 + 230 / 3) $bar
     $picture = Get-Picture 'zoom-colors'
     $color = $picture.GetPixel(550, 700)
@@ -161,6 +161,18 @@ try {
     Send $Key 0x36
     Send-Drag 560 640 640 690
     Assert-Color (Get-Picture 'zoom-black') 600 660 '000000' 'The area is not black'
+    # Typed text, in the green just picked. Escape ends the typing, not the program.
+    Send $Key 0x37
+    Send $Down 1 (Get-Position 800 850); Send $Up 0 (Get-Position 800 850)
+    foreach ($letter in "Look here: 1, 2, 3`rand there".ToCharArray()) { Send 0x0102 ([int]$letter) }
+    Get-Picture 'zoom-typing' | Out-Null
+    Send $Key 0x1B
+    if ($process.WaitForExit(200)) { throw 'Escape closed it instead of ending the text.' }
+    Send-Drag 850 850 950 800
+    $picture = Get-Picture 'zoom-text'
+    $green = 0
+    foreach ($x in 900..1150) { foreach ($y in 780..830) { $color = $picture.GetPixel($x, $y); if ($color.G -gt 250 -and $color.R -lt 9 -and $color.B -lt 9) { $green++ } } }
+    if ($green -lt 200) { throw "The text is missing: $green green pixels." }
     # The right button leaves draw mode and only the second one closes.
     Send $RightDown; Send $RightUp
     if ($process.WaitForExit(200)) { throw 'The first right click closed it.' }
@@ -194,7 +206,7 @@ try {
     if ($picture.GetPixel(1596, 950) -eq $picture.GetPixel(1550, 880)) { throw 'Nothing is pixelated.' }
     Send $RightDown; Send $RightUp
     Assert-Color (Get-Picture 'shot-removed') 1599 890 $plain 'The pixelated area is still there'
-    Send $Key 0x38
+    Send $Key 0x39
     Send-Drag 1500 850 1510 840  # Not held any more, so this draws a second one.
     Send $Key 0x31
     Send-Drag 1650 950 1650 1000  # Moves the first.
@@ -246,7 +258,48 @@ try {
     $text = $process.StandardOutput.ReadLine()
     Wait-End 'The region'
     if ($text -ne 'Snag reads this: 0x80070005') { throw "The text is '$text'." }
+
+    # Listening: keys nobody has, and posted messages instead of pressing them. No icon in a test.
+    $settings = Join-Path $Out 'listen.ini'
+    $keys = 'Ctrl+Alt+Shift+F21', 'Ctrl+Alt+Shift+F22', 'Ctrl+Alt+Shift+F23', ''
+    function Set-Shortcuts([string[]]$Keys) {
+        Set-Content $settings "[shortcuts]`nshot=$($Keys[0])`ntext=$($Keys[1])`ncolor=$($Keys[2])`nzoom=$($Keys[3])`n[screenshots]`nfolder=$shots\" -Encoding unicode
+    }
+    Set-Shortcuts $keys
+    $start = [Diagnostics.ProcessStartInfo]::new([IO.Path]::GetFullPath($Program))
+    $start.RedirectStandardOutput = $true
+    foreach ($argument in 'listen', '--settings', $settings, '--test', ($area.X + $middleX), ($area.Y + $middleY)) { $start.ArgumentList.Add($argument) }
+    $listener = [Diagnostics.Process]::Start($start)
+    $answer = $listener.StandardOutput.ReadLine()
+    if ($answer -ne 'ready') { throw "It does not listen: $answer" }
+    $listenWindow = [SnagTest]::FindWindowW('snag-listen-test', 'snag')
+    [SnagTest]::PostMessageW($listenWindow, 0x0312, [IntPtr]0, [IntPtr]::Zero) | Out-Null  # WM_HOTKEY of shot
+    foreach ($i in 1..100) {
+        $window = [SnagTest]::FindWindowW('snag-test', 'snag')
+        if ($window -ne [IntPtr]::Zero) { break }
+        Start-Sleep -Milliseconds 20
+    }
+    if ($window -eq [IntPtr]::Zero) { throw 'The shortcut started nothing.' }
+    Start-Sleep -Milliseconds 100
+    Send $Down 1 (Get-Position 700 500); Send $Up 0 (Get-Position 700 500)
+    foreach ($i in 1..100) {
+        if ([SnagTest]::FindWindowW('snag-test', 'snag') -eq [IntPtr]::Zero) { break }
+        Start-Sleep -Milliseconds 20
+    }
+    if (@(Get-ChildItem $shots -Recurse -File).Count -ne 1) { throw 'The screenshot of the shortcut is not in the folder of the settings.' }
+    Remove-Item -Recurse -Force $shots
+    # Saving the settings is enough. A key can only be taken once.
+    $keys[1] = 'nonsense'; $keys[2] = $keys[0]
+    Set-Shortcuts $keys
+    $answer = $listener.StandardOutput.ReadLine()
+    if ($answer -notmatch 'text: nonsense is not .*color: .* is already used') { throw "The problems are '$answer'." }
+    # A second one ends at once and leaves the first alone.
+    $again = [Diagnostics.Process]::Start($start)
+    if (-not $again.WaitForExit(3000)) { $again.Kill(); throw 'Two are listening.' }
+    [SnagTest]::PostMessageW($listenWindow, 0x0010, [IntPtr]0, [IntPtr]::Zero) | Out-Null  # WM_CLOSE
+    if (-not $listener.WaitForExit(3000) -or $listener.ExitCode -ne 0) { throw 'It did not stop listening.' }
 } finally {
+    if ($listener -and -not $listener.HasExited) { $listener.Kill() }
     if ($process -and -not $process.HasExited) { $process.Kill() }
     $form.Dispose(); $backdrop.Dispose()
 }

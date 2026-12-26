@@ -11,7 +11,7 @@ Reads AppleUIKit's checkout and Apple's symbol export, changes neither. Takes ha
 #>
 param(
     # In the order of Symbol, src/ui/Symbols.h.
-    [string[]]$Names = @('cursorarrow', 'scribble.variable', 'rectangle', 'line.diagonal.arrow', 'checkerboard.rectangle', 'rectangle.fill', 'arrow.uturn.backward'),
+    [string[]]$Names = @('cursorarrow', 'scribble.variable', 'rectangle', 'line.diagonal.arrow', 'checkerboard.rectangle', 'rectangle.fill', 'textformat', 'arrow.uturn.backward'),
     [string]$Out = "$PSScriptRoot/../../src/ui/Symbols.pgm",
     [string]$AppleUIKit = 'C:/custom/code/AppleUIKit',
     [string]$Export = 'C:/custom/code/macos27-glass-captures/sf-symbols-native-27.0.1-26A434'

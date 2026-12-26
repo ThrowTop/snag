@@ -19,7 +19,7 @@ void Shot::draw() {
     const Pixels& pixels = frame().pixels;
     const Point pointer = m_selection.pointer();
     m_drawing.place(monitorAround(bounds(), pointer), scale());
-    m_renderer.draw(m_view, picture().pixels, m_drawing.shapes(), pixels);
+    m_drawing.drawPicture(pixels, text(), m_view, picture().pixels);
     // Also while a shape is held, or the screen would flicker when the pointer crosses one.
     if (m_drawing.tool() == Tool::Select)
         m_selection.drawArea(pixels, scale());
@@ -54,7 +54,7 @@ bool Shot::stepBack() {
 
 void Shot::finish(const Selection::Target& target) {
     hide(); // The picture takes longer to encode than a frame.
-    m_renderer.draw(m_view, picture().pixels, m_drawing.shapes(), frame().pixels);
+    m_drawing.drawPicture(frame().pixels, text(), m_view, picture().pixels);
     std::vector<uint32_t> cut = cutOut(frame().pixels, target.box);
     const Pixels result{cut.data(), target.box.width(), target.box.height()};
 
@@ -112,9 +112,13 @@ bool Shot::handle(UINT message, WPARAM wparam, LPARAM lparam) {
         finish(GET_XBUTTON_WPARAM(wparam) == XBUTTON1 ? m_selection.everything() : m_selection.monitor());
         return true;
     case WM_KEYDOWN:
-        if (wparam == VK_ESCAPE)
+        if (wparam == VK_ESCAPE && !m_drawing.typing())
             return false;
         if (!m_selection.pressed() && m_drawing.key(wparam, controlHeld()))
+            redraw();
+        return true;
+    case WM_CHAR:
+        if (m_drawing.type(wchar_t(wparam), text()))
             redraw();
         return true;
     }

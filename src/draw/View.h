@@ -3,13 +3,14 @@
 
 #include "draw/Painter.h"
 
+#include <string>
 #include <vector>
 
 namespace snag {
 
-enum class Tool { Select, Pen, Rectangle, Arrow, Pixelate, Redact };
+enum class Tool { Select, Pen, Rectangle, Arrow, Pixelate, Redact, Text };
 
-// These make what is below them unreadable; the others draw lines.
+// These make what is below them unreadable.
 constexpr bool hides(Tool tool) { return tool == Tool::Pixelate || tool == Tool::Redact; }
 
 constexpr uint32_t FirstColor = 0xff0000; // Of what is drawn, until another is picked.
@@ -17,11 +18,16 @@ constexpr uint32_t FirstColor = 0xff0000; // Of what is drawn, until another is 
 // Points are in pixels of the picture, so shapes stay where they were drawn when the view moves.
 struct Shape {
     Tool tool = Tool::Pen;
-    std::vector<Point> points; // All of the pen's; two for the others.
+    std::vector<Point> points; // All of the pen's; two for the others, a text's from the top left.
     uint32_t color = FirstColor;
+    std::wstring text = {}; // As large as the points leave room for.
 
     bool operator==(const Shape&) const = default;
 };
+
+constexpr double TextLine = 1.33, TextPadding = 0.2; // Its height, and the room at both ends, for a text of size 1.
+int lineCount(const std::wstring& text);
+double textSize(const Shape& shape);
 
 // The picture is as large as the window; at zoom 1 it fills it exactly.
 struct View {
@@ -38,7 +44,7 @@ struct View {
 
 class Renderer {
 public:
-    // Both pictures have the view's size.
+    // Both pictures have the view's size. All but texts: letters need Windows.
     void draw(const View& view, const Pixels& picture, const std::vector<Shape>& shapes, const Pixels& target);
 
 private:

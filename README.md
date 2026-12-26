@@ -3,16 +3,33 @@
 # snag
 
 Freeze the screen and magnify it, draw on it, take a screenshot, copy text or pick a colour. One small program for a few
-shortcuts: it starts when you press one and ends when it is done. Nothing runs in between.
+shortcuts: it starts when you press one and ends when it is done.
 
 | | |
 |---|---|
-| `snag` or `snag zoom` | magnify the monitor under the pointer and draw on it |
+| `snag` or `snag listen` | wait in the tray for shortcuts of its own |
+| `snag zoom` | magnify the monitor under the pointer and draw on it |
 | `snag shot --folder <folder>` | copy a region or a window, and save it as a PNG; without a folder it is only copied |
 | `snag text` | copy the text in a region or a window |
 | `snag color` | copy the colour of a pixel |
 
+## On its own
+
+Double-click `snag.exe`. It waits in the tray, and the menu of its icon starts it with Windows.
+
+| | |
+|---|---|
+| PrintScreen | shot |
+| Alt+PrintScreen | text |
+| Shift+PrintScreen | color |
+| Ctrl+PrintScreen | zoom |
+
+"Edit shortcuts and folder" in the menu opens `%APPDATA%\snag\snag.ini`; saving it is enough. If PrintScreen opens
+Windows' own tool instead, turn that off in Settings > Accessibility > Keyboard.
+
 ## Bind it in HyprWin
+
+Then nothing has to run in between.
 
 ```lua
 local snag = dofile("C:/custom/code/snag/snag.lua")
@@ -24,7 +41,7 @@ hw.register_hotkey("SHIFT+PRINTSCREEN", snag.color())
 hw.register_hotkey("ALT+PRINTSCREEN", snag.text())
 ```
 
-Escape, or a shortcut again, closes it in every mode.
+Escape, or a shortcut again, closes it in every mode; while you type a text, Escape only ends the text.
 
 ## Zoom
 
@@ -58,12 +75,13 @@ In zoom and before you select a screenshot, with the toolbar or a key. In a scre
 | 2, 3, 4 | pen, rectangle, arrow |
 | 5 | make an area unreadable |
 | 6 | black out an area, nothing of it is left in the picture |
-| 7 | the colour of the next lines, and of the selected shape |
-| 8 or Ctrl+Z | undo, also a move, a removal or a colour |
+| 7 | type a text where you click; Enter begins a new line, Escape or a click elsewhere ends it, a click on a text goes on with it |
+| 8 | the colour of the next lines and texts, and of the selected shape |
+| 9 or Ctrl+Z | undo, also a move, a removal or a colour |
 | Right button on a shape, or Delete | remove it |
 | C | remove everything drawn |
 
-What you just placed can be moved and resized at once, without going back to select. Hold a box anywhere inside, an arrow
+What you just placed can be moved and resized at once, without going back to select. Hold a box or a text anywhere inside, an arrow
 or a line on it; of boxes inside each other the smallest is held.
 
 ## Text

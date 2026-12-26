@@ -26,7 +26,6 @@ private:
     void finish(const Selection::Target& target);
 
     View m_view;
-    Renderer m_renderer;
     Drawing m_drawing{Tool::Select};
     Selection m_selection;
     std::vector<uint8_t> m_png; // For the clipboard, which may ask for it later.

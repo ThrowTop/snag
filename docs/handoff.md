@@ -5,7 +5,10 @@ Updated 2026-12-26.
 
 ## Where it stands
 
-- Four modes: `zoom`, `shot`, `text`, `color`; without one it is zoom, `README.md` has what each does.
+- Four modes: `zoom`, `shot`, `text`, `color`; `README.md` has what each does.
+- `snag listen`, also a start without a mode, waits in the tray and starts the others for its own shortcuts. For the owner's
+  laptop. `%APPDATA%\snag\snag.ini`, written the first time, read again when it is saved. Tested without its icon, menu and
+  notifications, and with posted messages instead of keys.
 - `snag.lua` builds the options for HyprWin. The owner's config uses it: SUPER+1 zoom, PrintScreen shot, Shift+PrintScreen
   color. `snag.text()` is not bound there yet; ShareX has its OCR on Alt+PrintScreen.
 - `shot` follows the owner's ShareX: 20% darker outside, 13 pixel round magnifier with crosshair, whole windows only
@@ -17,14 +20,20 @@ Updated 2026-12-26.
   puts them together by the places of the words: 2% there, 3 to 4% in code, 0.3% in sentences. Still weak: `l`/`1`/`I`, `O`/`0`,
   `100` as `lee` in Consolas, a lost comma. Indentation and wide gaps become nothing and one space.
 - `shot` puts the picture on the clipboard first and only promises the PNG, which it gives when asked or when it ends.
-- Drawing (pen, rectangle, arrow, pixelate, black out) is shared by `zoom` and `shot`, with a toolbar and the keys 1 to 8
+- Drawing (pen, rectangle, arrow, pixelate, black out, text) is shared by `zoom` and `shot`, with a toolbar and the keys 1 to 9
   (owner: numbers, not letters). Shapes can be moved, resized, removed (right click, as in the owner's ShareX) and undone. A tool
   only holds the shape just placed; select holds any. In `shot` you draw
   first and select last, so a plain screenshot costs no extra click.
 - The toolbar and labels are frosted glass; the mark glides to the active tool. The owner found flat ones "basic". An
   even line runs inside the whole edge: the owner found AppleUIKit's Liquid Glass light, bright only at the top and
   bottom, wrong for this. `RoundedBox::distance` is corrected near the edge, or lines get thinner on corners.
-- The colour fills the inner circle of its button, without its number (owner); 7 still opens it.
+- A typed text (key 7) has the current colour and 24 pixels on the screen at first; it is part of the picture, so it grows with
+  the zoom, unlike lines. Its box follows from the letters and shows while typing (owner), a corner scales it in proportion. While typing all keys are
+  letters, so a click elsewhere only ends it: a new one begun there would swallow the tools' numbers. The caret is always
+  at the end and does not blink. No paste, no fonts. Texts are above everything else. `src/draw/` knows their boxes,
+  `Drawing` draws them, with `Text`.
+- The tray menu is dark when Windows is, through uxtheme's functions 135 and 136 without names, as in HyprWin.
+- The colour fills the inner circle of its button, without its number (owner); 8 still opens it.
 - A box is held anywhere inside, as in ShareX (owner); lines come first, then the smallest box. So in `shot` a region has
   to start outside a drawn rectangle.
 - The colour's popover follows AppleUIKit's (`docs/specs/color-picker-popover-spec.md` there). It changes the next lines and
@@ -66,5 +75,5 @@ pointer returning to its place, the shortcut closing an open one, monitors with 
 
 Before snag is given to others: Apple licenses SF Symbols only for apps on its own systems.
 
-Suggested to the owner from ShareX, not decided: line width, remembering the colour, numbered steps, typed text, highlighter, the
+Suggested to the owner from ShareX, not decided: line width, remembering the colour, numbered steps, highlighter, the
 last region again, another language for `text` (Swedish is installed), moving a region with Space while dragging. Older idea: copy from inside zoom, drawings included.

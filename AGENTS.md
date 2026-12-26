@@ -4,8 +4,8 @@ A screen magnifier to draw on, a screenshot tool, a text reader and a colour pic
 on the owner's PC. `README.md` describes it for users. Read `docs/handoff.md` when a session starts and rewrite it
 before it ends. After the context was compacted, read the code you work on or learn from again: the summary is not enough (owner).
 
-- Nothing stays running (owner): no tray icon, no hotkey of its own, no background process. HyprWin has the shortcut;
-  Escape ends the program.
+- Nothing stays running where HyprWin has the shortcuts (owner). Only `snag listen`, for the owner's laptop without it, has
+  a tray icon, shortcuts and a settings file; it starts snag anew for each, so the modes know nothing of it. Escape ends a mode, or first a text being typed.
 - Quick startup matters most (owner). After a change to the start or the libraries run `dev.ps1 -Task startup`:
   about 23 ms from the start of the process to zoom's first picture of one monitor on the owner's PC, about 15 of them
   the screen capture. The window is made during the capture, which mostly waits. What only a finished result needs
@@ -20,10 +20,10 @@ before it ends. After the context was compacted, read the code you work on or le
 - C++ and plain Win32 only, runtime linked in.
 - `src/draw/` has no Windows in it, so tests cover it: `Painter` (soft-edged shapes), `Color`, `View` (what is visible, and
   drawing it), `Sketch` (the shapes, changing them, undo). `src/platform/`: `Screen` (capture, monitors, windows), `Output`
-  (PNG, file, clipboard), `TextReader` (Windows' recognition, four times) and `TextLines` (one text of that). `src/ui/`: `Overlay` (window, message loop; a mode derives from it), `Drawing`
-  (mouse and keys for a `Sketch`, the `Toolbar` and its `ColorPicker`), `Selection` (a window or region), `Magnifier`, `RegionInfo`,
+  (PNG, file, clipboard), `TextReader` (Windows' recognition, four times) `TextLines` (one text of that) and `Settings` (of `listen`). `src/ui/`: `Overlay` (window, message loop; a mode derives from it), `Drawing`
+  (mouse, keys and typing for a `Sketch`, and its texts, the `Toolbar` and its `ColorPicker`), `Selection` (a window or region), `Magnifier`, `RegionInfo`,
   `Glass` (their material), `Text`, `Symbols`.
-  `src/modes/`: one class per mode. `UpdateLayeredWindow` puts up the first picture before the window is shown, so it
+  `src/modes/`: one class per mode, `Listen` without an overlay. `UpdateLayeredWindow` puts up the first picture before the window is shown, so it
   never flashes empty.
 - Code style is the owner's, as in `C:\custom\code\keetv2`: camelCase functions, PascalCase types, files and constants,
   `m_` for private members, includes from `src/`, comments only for the why, no exceptions or RTTI. `.clang-format`.

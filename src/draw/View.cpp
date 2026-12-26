@@ -43,6 +43,12 @@ std::pair<int, int> range(const std::vector<int>& map, int from, int to) {
 
 } // namespace
 
+int lineCount(const std::wstring& text) { return 1 + int(std::ranges::count(text, L'\n')); }
+
+double textSize(const Shape& shape) {
+    return (shape.points.back().y - shape.points.front().y) / (lineCount(shape.text) * TextLine);
+}
+
 Point View::toPicture(Point window) const {
     return {center.x + (window.x - width / 2.0) / zoom, center.y + (window.y - height / 2.0) / zoom};
 }
@@ -101,7 +107,7 @@ void Renderer::draw(const View& view, const Pixels& picture, const std::vector<S
     m_painter.begin(target);
     uint32_t color = 0;
     for (const Shape& shape : shapes) {
-        if (hides(shape.tool) || shape.points.size() < 2)
+        if (hides(shape.tool) || shape.tool == Tool::Text || shape.points.size() < 2)
             continue;
         if (shape.color != color)
             m_painter.paint(color);

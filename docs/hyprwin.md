@@ -51,7 +51,7 @@ PrintScreen then runs `snag.exe shot --folder "C:/custom/media/screenshots"`.
 
 - Options given to a mode win over the table's, so two keys can do different things.
 - Read the table when the key is pressed, not when it is bound, so the order in the config does not matter.
-- Only set options are passed; the defaults are the program's. No config file and no Lua inside snag (owner agreed):
+- Only set options are passed; the defaults are the program's. No config file for the modes and no Lua inside snag (owner agreed):
   it would only slow the start.
 - `dofile` because `require` looks in HyprWin's config folder only. With the file copied beside `hyprwin.lua`,
   `require("snag")` works too; it must not depend on where it is loaded from, except for finding `snag.exe` by default.

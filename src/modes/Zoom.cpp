@@ -19,7 +19,7 @@ void Zoom::opening() {
 }
 
 void Zoom::draw() {
-    m_renderer.draw(m_view, picture().pixels, m_drawing.shapes(), frame().pixels);
+    m_drawing.drawPicture(frame().pixels, text(), m_view, picture().pixels);
     if (m_drawMode) {
         m_drawing.place(frame().pixels.box(), scale());
         if (m_drawing.draw(frame().pixels, painter(), text(), m_view, m_pointer, !m_panning))
@@ -149,9 +149,13 @@ bool Zoom::handle(UINT message, WPARAM wparam, LPARAM lparam) {
         redraw();
         return true;
     case WM_KEYDOWN:
-        if (wparam == VK_ESCAPE)
+        if (wparam == VK_ESCAPE && !m_drawing.typing())
             return false;
         onKey(wparam);
+        return true;
+    case WM_CHAR:
+        if (m_drawing.type(wchar_t(wparam), text()))
+            redraw();
         return true;
     }
     return false;

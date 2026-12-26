@@ -10,7 +10,7 @@ running snag of this repository, because it locks the program.
 ./dev.ps1                  # build/release/snag.exe
 ./dev.ps1 -Task test       # drawing and output, then the real windows on the second monitor (a few seconds)
 ./dev.ps1 -Task startup    # how long until the first picture; shows each mode 30 times on the second monitor
-./dev.ps1 -Task launch     # start it as the shortcut does
+./dev.ps1 -Task launch     # start zoom as the shortcut does
 ./dev.ps1 -Task stop       # end a running one
 ./dev.ps1 -Task rebuild    # from nothing
 #>
@@ -72,6 +72,6 @@ try {
             & "$PSScriptRoot/tools/test-window.ps1" -Program $program -Out "$PSScriptRoot/build/window"
         }
         'startup' { Measure-Startup }
-        'launch' { Start-Process $program }
+        'launch' { Start-Process $program zoom }
     }
 } finally { Pop-Location }

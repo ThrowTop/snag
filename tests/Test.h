@@ -15,4 +15,5 @@ inline int failures = 0;
 void testDraw();
 void testOutput();
 void testRead();
+void testSettings();
 void testUi();

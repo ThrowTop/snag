@@ -25,7 +25,6 @@ private:
     void onKey(WPARAM key);
 
     View m_view;
-    Renderer m_renderer;
     Drawing m_drawing{Tool::Pen};
     Point m_pointer;         // Only known in draw mode.
     bool m_panning = false;  // The select tool drags the view.

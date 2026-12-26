@@ -11,7 +11,7 @@ namespace snag {
 
 class Toolbar {
 public:
-    static constexpr int Tools = 6; // In the order of Tool; the others come after them.
+    static constexpr int Tools = 7; // In the order of Tool; the others come after them.
     static constexpr int Color = Tools, Undo = Tools + 1;
 
     void place(const Box& monitor, double scale);
