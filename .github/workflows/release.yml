@@ -1,0 +1,88 @@
+# Builds, tests and publishes the version in CMakeLists.txt. Actions > Release > Run workflow, or `gh workflow run release.yml`.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish it as a release (off - only build and test)
+        type: boolean
+        default: true
+      notes:
+        description: What is new, as Markdown
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency: release
+
+env:
+  LLVM_VERSION: 22.1.8
+
+defaults:
+  run:
+    shell: pwsh
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      # GitHub's own actions only, each pinned to a commit: a tag can be moved to other code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = [regex]::Match((Get-Content -Raw CMakeLists.txt), 'project\(snag VERSION (\d+\.\d+\.\d+)').Groups[1].Value
+          if (-not $version) { throw 'No version in CMakeLists.txt.' }
+          # A list and not `view`, which fails before the first release.
+          $latest = gh release list --repo $env:GITHUB_REPOSITORY --exclude-drafts --limit 1 --json tagName -q '.[].tagName'
+          if ($LASTEXITCODE) { throw 'The newest release cannot be read.' }
+          if ('${{ inputs.publish }}' -eq 'true' -and $latest -and [version]$version -le [version]$latest.TrimStart('v')) { throw "$latest is out already. Raise the version in CMakeLists.txt." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: C:\LLVM
+          key: llvm-${{ env.LLVM_VERSION }}-win64
+      - name: Compiler
+        run: |
+          if (-not (Test-Path C:\LLVM\bin\clang++.exe)) {
+            Invoke-WebRequest "https://github.com/llvm/llvm-project/releases/download/llvmorg-$env:LLVM_VERSION/LLVM-$env:LLVM_VERSION-win64.exe" -OutFile "$env:RUNNER_TEMP\llvm.exe"
+            Start-Process "$env:RUNNER_TEMP\llvm.exe" -ArgumentList '/S', '/D=C:\LLVM' -Wait
+          }
+          'C:\LLVM\bin' >> $env:GITHUB_PATH
+          python -m pip install --disable-pip-version-check cmake==4.4.5 ninja==1.13.0
+          if ($LASTEXITCODE) { throw 'Installing CMake and Ninja failed.' }
+
+      # The tests read text with it.
+      - name: Text recognition of Windows
+        run: |
+          $language = Get-WindowsCapability -Online -Name 'Language.OCR~~~en-US~0.0.1.0'
+          if ($language.State -ne 'Installed') { Add-WindowsCapability -Online -Name $language.Name | Out-Null }
+      # The window test needs a second monitor: run `dev.ps1 -Task test` on a PC with one before a release.
+      - name: Build and test
+        run: ./dev.ps1 -Task test -NoWindows
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: snag-${{ steps.version.outputs.version }}
+          path: build/release/snag.exe
+
+      - name: Publish
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES: ${{ inputs.notes }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $text = "$env:NOTES`n`nDownload **snag.exe** and start it: it waits in the tray for its shortcuts. It is not signed yet, so Windows may ask: More info, then Run anyway."
+          Set-Content "$env:RUNNER_TEMP\notes.md" $text.Trim()
+          gh release create "v$env:VERSION" build/release/snag.exe --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "snag $env:VERSION" --notes-file "$env:RUNNER_TEMP\notes.md"
+          if ($LASTEXITCODE) { throw 'The release could not be made.' }

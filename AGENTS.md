@@ -34,4 +34,7 @@ before it ends. After the context was compacted, read the code you work on or le
   keyboard, clipboard and front window left alone. Test pictures show a backdrop, never what the owner has open.
   A normal start takes the pointer: leave that to the owner.
 - Build and test through `dev.ps1`. Keep owner guidance here or in `docs/`, never in an agent's own memory.
+- A release: raise the version in `CMakeLists.txt`, push, then Actions > Release > Run workflow (`release.yml`), by the owner.
+- `README.md` shows only the toolbar, large and explained, no made-up scenes (owner). `dev.ps1 -Task picture` draws it: again after a
+  change to its look. `assets/numbers.svg` has measured numbers only; correct it when size, memory or start change.
 - The owner makes all commits. No co-author line and no mention of an AI tool in them.

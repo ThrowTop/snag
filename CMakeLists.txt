@@ -37,3 +37,7 @@ target_link_options(snag PRIVATE -municode)
 add_executable(snag-tests EXCLUDE_FROM_ALL tests/DrawTest.cpp tests/OutputTest.cpp tests/ReadTest.cpp tests/SettingsTest.cpp
     tests/Test.cpp tests/UiTest.cpp)
 target_link_libraries(snag-tests PRIVATE snag-ui)
+
+add_executable(snag-picture EXCLUDE_FROM_ALL tools/readme/Toolbar.cpp)
+target_link_libraries(snag-picture PRIVATE snag-ui)
+target_link_options(snag-picture PRIVATE -municode)

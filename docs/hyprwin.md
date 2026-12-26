@@ -18,7 +18,7 @@ and works the same from a terminal, a shortcut or AutoHotkey. Everything about H
 - `hw.bind("1", fn)` is SUPER+1. HyprWin's keyboard hook handles it and swallows the key. One call per press, no repeat.
   While SUPER is held, other keys do not reach snag either, Escape included.
 - `hw.register_hotkey("PRINTSCREEN", fn)` is a key without SUPER, through Windows' `RegisterHotKey`. It returns `false`
-  and a reason when another program has the key; ShareX must be closed. New in 2.4.5, not released yet.
+  and a reason when another program has the key; ShareX must be closed. New in 2.4.5.
 - Callbacks run on HyprWin's Lua thread and are cut off after 50 ms. `hw.launch` returns at once.
 
 ## Starting snag: `hw.launch(path, args)`

@@ -11,12 +11,14 @@ running snag of this repository, because it locks the program.
 ./dev.ps1 -Task test       # drawing and output, then the real windows on the second monitor (a few seconds)
 ./dev.ps1 -Task startup    # how long until the first picture; shows each mode 30 times on the second monitor
 ./dev.ps1 -Task launch     # start zoom as the shortcut does
+./dev.ps1 -Task picture    # the toolbar in README.md, after a change to how it looks
 ./dev.ps1 -Task stop       # end a running one
 ./dev.ps1 -Task rebuild    # from nothing
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('build', 'rebuild', 'test', 'startup', 'launch', 'stop')] [string]$Task = 'build'
+    [ValidateSet('build', 'rebuild', 'test', 'startup', 'launch', 'picture', 'stop')] [string]$Task = 'build',
+    [switch]$NoWindows  # test without the real windows, where there is no second monitor
 )
 $ErrorActionPreference = 'Stop'
 $build = Join-Path $PSScriptRoot 'build/release'
@@ -63,13 +65,17 @@ try {
     if ($Task -eq 'stop') { return }
     if ($Task -eq 'rebuild' -and (Test-Path $build)) { Remove-Item -Recurse -Force $build }
     if (-not (Test-Path "$build/.work/build.ninja")) { Invoke-Quiet 'configure' cmake @('--preset', 'release') }
-    $targets = if ($Task -eq 'test') { 'snag', 'snag-tests' } else { 'snag' }
+    $targets = switch ($Task) { 'test' { 'snag', 'snag-tests' } 'picture' { 'snag-picture' } default { 'snag' } }
     Invoke-Quiet 'build' cmake (@('--build', '--preset', 'release', '--target') + $targets)
     switch ($Task) {
         'test' {
             & "$build/snag-tests.exe"
             if ($LASTEXITCODE -ne 0) { throw 'snag-tests failed.' }
-            & "$PSScriptRoot/tools/test-window.ps1" -Program $program -Out "$PSScriptRoot/build/window"
+            if (-not $NoWindows) { & "$PSScriptRoot/tools/test-window.ps1" -Program $program -Out "$PSScriptRoot/build/window" }
+        }
+        'picture' {
+            & "$build/snag-picture.exe" "$PSScriptRoot/screenshots/toolbar.png"
+            if ($LASTEXITCODE -ne 0) { throw 'The picture could not be made.' }
         }
         'startup' { Measure-Startup }
         'launch' { Start-Process $program zoom }
