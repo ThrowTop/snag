@@ -35,8 +35,8 @@ Updated 2026-12-26.
 - `assets/numbers.svg`: private memory after half a minute in the tray, `snag listen` 1.55 MB, ShareX 22.2 150.9 (a portable
   copy, default settings, window closed; 204 with its window open). How fast ShareX opens is not measured: that takes over the owner's screen.
 - `.github/workflows/release.yml` follows beam's: started by hand, it builds, tests without windows and publishes `snag.exe`.
-  Not run yet. Unsure there: whether GitHub's Windows Server gets the English text recognition the tests need.
-- There is no license file yet (beam has MIT), and the repository is private: the README's badges need it public.
+  0.1.0 is out, made by its first run; the text recognition installs there.
+- The repository is public. There is no license file yet (beam has MIT).
 - The tray menu is dark when Windows is, through uxtheme's functions 135 and 136 without names, as in HyprWin.
 - The colour fills the inner circle of its button, without its number (owner); 8 still opens it.
 - A box is held anywhere inside, as in ShareX (owner); lines come first, then the smallest box. So in `shot` a region has
@@ -75,9 +75,8 @@ pointer returning to its place, the shortcut closing an open one, monitors with 
 
 ## Next
 
-1. The first release: run the workflow once with "publish" off.
-2. The time from the key to the start of the process, in HyprWin: suggested to the owner, not measured.
-3. `snag.lua` gets each new mode and option: `docs/hyprwin.md`.
+1. The time from the key to the start of the process, in HyprWin: suggested to the owner, not measured.
+2. `snag.lua` gets each new mode and option: `docs/hyprwin.md`.
 
 Suggested to the owner from ShareX, not decided: line width, remembering the colour, numbered steps, highlighter, the
 last region again, another language for `text` (Swedish is installed), moving a region with Space while dragging. Older idea: copy from inside zoom, drawings included.
