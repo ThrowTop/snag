@@ -73,7 +73,5 @@ pointer returning to its place, the shortcut closing an open one, monitors with 
 1. The time from the key to the start of the process, in HyprWin: suggested to the owner, not measured.
 2. `snag.lua` gets each new mode and option: `docs/hyprwin.md`.
 
-Before snag is given to others: Apple licenses SF Symbols only for apps on its own systems.
-
 Suggested to the owner from ShareX, not decided: line width, remembering the colour, numbered steps, highlighter, the
 last region again, another language for `text` (Swedish is installed), moving a region with Space while dragging. Older idea: copy from inside zoom, drawings included.

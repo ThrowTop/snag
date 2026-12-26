@@ -14,7 +14,7 @@ before it ends. After the context was compacted, read the code you work on or le
   A picture takes under 1 ms at 1920x1080. No UI library either: `Painter` draws the shapes, icons and panels, GDI only
   the text (four times larger, `Text` shrinks it: smoother than GDI's own), everything again for each picture.
 - It should look like macOS, as the owner's AppleUIKit does, but never use that library (owner: too heavy). Take from it
-  what works on the CPU: the continuous corners, and SF Symbols drawn beforehand into `src/ui/Symbols.pgm` by
+  what works on the CPU: the continuous corners, and the toolbar symbols drawn beforehand into `src/ui/Symbols.pgm` by
   `tools/symbols/export.ps1`, which reads its checkout and changes nothing there.
   The icon is drawn with it too, `tools/icon/export.ps1`, as in the owner's rgb and beam.
 - C++ and plain Win32 only, runtime linked in.

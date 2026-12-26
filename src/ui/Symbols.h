@@ -1,4 +1,4 @@
-// The toolbar's SF Symbols, drawn beforehand by tools/symbols/export.ps1.
+// The toolbar's symbols, drawn beforehand by tools/symbols/export.ps1.
 #pragma once
 
 #include "draw/Painter.h"

@@ -1,4 +1,4 @@
-// Writes SF Symbols as one column of square cells into a grey picture, drawn by AppleUIKit's CPU path. A cell is 96
+// Writes symbols as one column of square cells into a grey picture, drawn by AppleUIKit's CPU path. A cell is 96
 // pixels for 1.6 times the point size, so the symbols keep their sizes to each other. Run by export.ps1.
 
 #include "assets/assets.h"

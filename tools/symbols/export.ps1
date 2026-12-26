@@ -1,20 +1,20 @@
 <#
 .SYNOPSIS
-Draws the toolbar's SF Symbols with AppleUIKit into src/ui/Symbols.pgm, which snag embeds. Only needed when they change.
+Draws the toolbar's symbols with AppleUIKit into src/ui/Symbols.pgm, which snag embeds. Only needed when they change.
 
 .DESCRIPTION
-Reads AppleUIKit's checkout and Apple's symbol export, changes neither. Takes half a minute: the export is 5 GB.
+Reads AppleUIKit's checkout and a symbol export directory, changes neither.
 
 .EXAMPLE
-./tools/symbols/export.ps1
-./tools/symbols/export.ps1 -Names pencil, scribble -Out build/try.pgm
+./tools/symbols/export.ps1 -Export <path>
+./tools/symbols/export.ps1 -Export <path> -Names pencil, scribble -Out build/try.pgm
 #>
 param(
+    [Parameter(Mandatory)][string]$Export,
     # In the order of Symbol, src/ui/Symbols.h.
     [string[]]$Names = @('cursorarrow', 'scribble.variable', 'rectangle', 'line.diagonal.arrow', 'checkerboard.rectangle', 'rectangle.fill', 'textformat', 'arrow.uturn.backward'),
     [string]$Out = "$PSScriptRoot/../../src/ui/Symbols.pgm",
-    [string]$AppleUIKit = 'C:/custom/code/AppleUIKit',
-    [string]$Export = 'C:/custom/code/macos27-glass-captures/sf-symbols-native-27.0.1-26A434'
+    [string]$AppleUIKit = 'C:/custom/code/AppleUIKit'
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
